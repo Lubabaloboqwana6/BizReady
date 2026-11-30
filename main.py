@@ -28,14 +28,116 @@ def main(page: ft.Page):
     page.padding = 0
 
     business = None
+    selected_index = 0
 
-    # WELCOME SCREEN
+    # NAVIGATION BAR
+    def create_navigation_bar():
+
+        return ft.NavigationBar(
+            selected_index=selected_index,
+            on_change=change_navigation,
+            bgcolor="#FFFFFF",
+            indicator_color="#DCEFE3",
+            destinations=[
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.HOME_OUTLINED,
+                    label="Home",
+                ),
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.ACCOUNT_BALANCE_WALLET_OUTLINED,
+                    label="Money",
+                ),
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.HISTORY,
+                    label="History",
+                ),
+                ft.NavigationBarDestination(
+                    icon=ft.Icons.CHECK_CIRCLE_OUTLINE,
+                    label="Readiness",
+                ),
+            ],
+        )
+
+    # SHOW MAIN APPLICATION
+    def show_main_app(index=0):
+
+        nonlocal selected_index
+
+        if business is None:
+            return
+
+        selected_index = index
+
+        # Keep navigation visible across the main app.
+        page.navigation_bar = create_navigation_bar()
+
+        # Clear the current screen.
+        page.clean()
+
+        # HOME TAB
+        if selected_index == 0:
+
+            page.add(
+                dashboard_view(
+                    business,
+                    lambda e: show_main_app(1),
+                    lambda e: show_main_app(2),
+                    lambda e: show_main_app(3),
+                )
+            )
+
+        # MONEY TRACKER TAB
+        elif selected_index == 1:
+
+            page.add(
+                money_tracker_view(
+                    save_transaction_details,
+                    lambda e: show_main_app(0),
+                )
+            )
+
+        # TRANSACTION HISTORY TAB
+        elif selected_index == 2:
+
+            transactions = load_transactions()
+
+            page.add(
+                transaction_history_view(
+                    transactions,
+                    lambda e: show_main_app(0),
+                )
+            )
+
+        # BUSINESS READINESS TAB
+        elif selected_index == 3:
+
+            page.add(
+                readiness_view(
+                    page,
+                    business,
+                    lambda e: show_main_app(0),
+                )
+            )
+
+        page.update()
+
+    # NAVIGATION BAR EVENT
+    def change_navigation(e):
+
+        selected_tab = e.control.selected_index
+        show_main_app(selected_tab)
+
+    # GET STARTED
     def get_started(e):
 
+        page.navigation_bar = None
         page.clean()
+
         page.add(
             business_setup_view(save_business_details)
         )
+
+        page.update()
 
     # SAVE BUSINESS DETAILS
     def save_business_details(details):
@@ -54,57 +156,7 @@ def main(page: ft.Page):
 
         print("Business saved successfully!")
 
-        page.clean()
-        page.add(
-            dashboard_view(
-                business,
-                open_money_tracker,
-                open_transaction_history,
-                open_readiness,
-            )
-        )
-
-    # OPEN DASHBOARD
-    def open_dashboard(e=None):
-
-        nonlocal business
-
-        if business is None:
-
-            business_data = load_business()
-
-            if business_data:
-
-                business = Business(
-                    business_data["business_name"],
-                    business_data["owner_name"],
-                    business_data["category"],
-                    business_data["location"],
-                    business_data["is_registered"],
-                )
-
-        if business is not None:
-
-            page.clean()
-            page.add(
-                dashboard_view(
-                    business,
-                    open_money_tracker,
-                    open_transaction_history,
-                    open_readiness,
-                )
-            )
-
-    # OPEN MONEY TRACKER
-    def open_money_tracker(e=None):
-
-        page.clean()
-        page.add(
-            money_tracker_view(
-                save_transaction_details,
-                open_dashboard,
-        )
-    )
+        show_main_app(0)
 
     # SAVE TRANSACTION
     def save_transaction_details(details):
@@ -119,38 +171,10 @@ def main(page: ft.Page):
         save_transaction(transaction)
 
         print("Transaction saved successfully!")
-        print("All transactions:", load_transactions())
 
-        open_dashboard()
-
-    # OPEN TRANSACTION HISTORY
-    def open_transaction_history(e=None):
-
-        transactions = load_transactions()
-
-        page.clean()
-        page.add(
-        transaction_history_view(
-            transactions,
-            open_dashboard,
-        )
-    )
-    # OPEN BUSINESS READINESS
-    def open_readiness(e=None):
-
-        page.clean()
-
-        page.add(
-            readiness_view(
-                page,
-                business,
-                open_dashboard,
-            )
-        )
+        show_main_app(0)
 
     # START APPLICATION
-    # Check whether a business profile was saved previously.
-
     saved_business = load_business()
 
     if saved_business:
@@ -163,18 +187,13 @@ def main(page: ft.Page):
             saved_business["is_registered"],
         )
 
-        page.add(
-            dashboard_view(
-                business,
-                open_money_tracker,
-                open_transaction_history,
-                open_readiness,
-            )
-        )
+        show_main_app(0)
 
         print("Saved business profile loaded successfully!")
 
     else:
+
+        page.navigation_bar = None
 
         page.add(
             welcome_view(get_started)
