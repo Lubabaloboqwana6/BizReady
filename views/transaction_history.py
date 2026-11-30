@@ -2,7 +2,7 @@
 import flet as ft
 
 
-def transaction_history_view(transactions):
+def transaction_history_view(transactions, on_back):
 
     transaction_cards = []
 
@@ -74,7 +74,6 @@ def transaction_history_view(transactions):
                                     ),
                                 ],
                             ),
-
                             ft.Column(
                                 horizontal_alignment=ft.CrossAxisAlignment.END,
                                 spacing=5,
@@ -105,6 +104,14 @@ def transaction_history_view(transactions):
             scroll=ft.ScrollMode.AUTO,
             spacing=16,
             controls=[
+                ft.Button(
+                    "Back to Dashboard",
+                    icon=ft.Icons.ARROW_BACK,
+                    on_click=on_back,
+                    bgcolor="#FFFFFF",
+                    color="#146B45",
+                ),
+
                 ft.Text(
                     "Transaction History",
                     size=26,

@@ -21,10 +21,7 @@ from services.storage import (
 
 def main(page: ft.Page):
 
-    # ---------------------------------
     # PAGE SETTINGS
-    # ---------------------------------
-
     page.title = "BizReady"
     page.theme_mode = ft.ThemeMode.LIGHT
     page.bgcolor = "#F4F7F4"
@@ -32,10 +29,7 @@ def main(page: ft.Page):
 
     business = None
 
-    # ---------------------------------
     # WELCOME SCREEN
-    # ---------------------------------
-
     def get_started(e):
 
         page.clean()
@@ -43,10 +37,7 @@ def main(page: ft.Page):
             business_setup_view(save_business_details)
         )
 
-    # ---------------------------------
     # SAVE BUSINESS DETAILS
-    # ---------------------------------
-
     def save_business_details(details):
 
         nonlocal business
@@ -73,15 +64,11 @@ def main(page: ft.Page):
             )
         )
 
-    # ---------------------------------
     # OPEN DASHBOARD
-    # ---------------------------------
-
     def open_dashboard(e=None):
 
         nonlocal business
 
-        # Load saved business details if necessary
         if business is None:
 
             business_data = load_business()
@@ -108,21 +95,18 @@ def main(page: ft.Page):
                 )
             )
 
-    # ---------------------------------
     # OPEN MONEY TRACKER
-    # ---------------------------------
-
     def open_money_tracker(e=None):
 
         page.clean()
         page.add(
-            money_tracker_view(save_transaction_details)
+            money_tracker_view(
+                save_transaction_details,
+                open_dashboard,
         )
+    )
 
-    # ---------------------------------
     # SAVE TRANSACTION
-    # ---------------------------------
-
     def save_transaction_details(details):
 
         transaction = Transaction(
@@ -137,26 +121,21 @@ def main(page: ft.Page):
         print("Transaction saved successfully!")
         print("All transactions:", load_transactions())
 
-        # Return to dashboard
         open_dashboard()
 
-    # ---------------------------------
     # OPEN TRANSACTION HISTORY
-    # ---------------------------------
-
     def open_transaction_history(e=None):
 
         transactions = load_transactions()
 
         page.clean()
         page.add(
-            transaction_history_view(transactions)
+        transaction_history_view(
+            transactions,
+            open_dashboard,
         )
-
-    # ---------------------------------
+    )
     # OPEN BUSINESS READINESS
-    # ---------------------------------
-
     def open_readiness(e=None):
 
         page.clean()
@@ -166,16 +145,40 @@ def main(page: ft.Page):
                 page,
                 business,
                 open_dashboard,
+            )
         )
-    )
 
-    # ---------------------------------
     # START APPLICATION
-    # ---------------------------------
+    # Check whether a business profile was saved previously.
 
-    page.add(
-        welcome_view(get_started)
-    )
+    saved_business = load_business()
+
+    if saved_business:
+
+        business = Business(
+            saved_business["business_name"],
+            saved_business["owner_name"],
+            saved_business["category"],
+            saved_business["location"],
+            saved_business["is_registered"],
+        )
+
+        page.add(
+            dashboard_view(
+                business,
+                open_money_tracker,
+                open_transaction_history,
+                open_readiness,
+            )
+        )
+
+        print("Saved business profile loaded successfully!")
+
+    else:
+
+        page.add(
+            welcome_view(get_started)
+        )
 
 
 ft.run(main)

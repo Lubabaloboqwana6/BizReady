@@ -1,8 +1,7 @@
-
 import flet as ft
 
 
-def money_tracker_view(on_save):
+def money_tracker_view(on_save, on_back):
 
     transaction_type = ft.Dropdown(
         label="Transaction type",
@@ -84,6 +83,15 @@ def money_tracker_view(on_save):
             scroll=ft.ScrollMode.AUTO,
             spacing=18,
             controls=[
+
+                ft.Button(
+                    "Back to Dashboard",
+                    icon=ft.Icons.ARROW_BACK,
+                    on_click=on_back,
+                    bgcolor="#FFFFFF",
+                    color="#146B45",
+                ),
+
                 ft.Text(
                     "Money Tracker",
                     size=27,
